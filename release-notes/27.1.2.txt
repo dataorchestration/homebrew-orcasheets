@@ -1,0 +1,15 @@
+
+
+ Recovery for Heavy Questions: When a question's query needs more memory than your computer has, OrcaSheets now tries a lighter approach within the same question instead of stopping with an error.
+
+ Faster Data Checks on Large Sheets: Duplicate checks on large sheets skip expensive full scans where they can, and still report everything they were able to measure.
+
+ Better Use of Memory on Windows: Large analyses on Windows now use the memory your PC actually has, so bigger datasets finish without running out of room.
+
+ Up-to-date Remote Project Sheets: Sheets in remote projects, including ones set up in earlier versions, now refresh in place with the latest data.
+
+ Partial Sync Results: If a sync fails partway, the tables that did sync appear right away, and the error stays visible so you know what still needs attention.
+
+ Better Error Reporting: When a step of an analysis runs into trouble, OrcaSheets now records it so support can help faster.
+
+ Fixes: Fixed a crash at launch that could happen if OrcaSheets had been closed during an earlier start-up. Parquet files with completely empty columns or columns holding lists of text now sync correctly. Switching tabs while a sheet is loading no longer shows rows from the wrong sheet. The Info panel now shows the correct location of a sheet's file.
