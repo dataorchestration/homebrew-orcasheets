@@ -3,6 +3,16 @@ CURRENT_DATE := $(shell date +%Y-%m-%d)
 SHA_FILE := .sha256_sums
 VERSION_FILE := .version
 NOTES_DIR := release-notes
+# Per-version Tauri update manifests the gateway serves (orcasheets-ai-gateway src/app_update.ts):
+# manifests/<VERSION>.json, every URL inside that version's own GitHub release. The "latest" assets are
+# replaced by every release, so a manifest pointing at them breaks a staged rollout (a user offered an
+# older version would download the newer file and fail its signature).
+MANIFESTS_DIR := manifests
+RELEASE_DOWNLOAD := https://github.com/dataorchestration/homebrew-orcasheets/releases/download
+# updated-metadata.json is what app versions before the gateway updater (27.1.2 and older) read.
+# LEGACY_METADATA=freeze leaves it at the release it holds, so those installs all land on that one
+# (the first gateway-aware release) and every later release is offered by the gateway only.
+LEGACY_METADATA ?= update
 
 .PHONY: all prompt_version download_files calculate_checksums update_cask create_release upload_files update_latest update_metadata update_release_notes update_github clean build
 
@@ -86,35 +96,49 @@ update_metadata: update_latest
 	fi; \
 	PUB_DATE=$$(date -u +"%Y-%m-%dT%H:%M:%S.000Z"); \
 	echo "Reading signature files..."; \
-	DARWIN_X86_SIG=""; \
-	DARWIN_ARM_SIG=""; \
-	LINUX_SIG=""; \
-	WINDOWS_SIG=""; \
+	DARWIN_X86_SIG=""; DARWIN_X86_URL=""; \
+	DARWIN_ARM_SIG=""; DARWIN_ARM_URL=""; \
+	LINUX_SIG=""; LINUX_URL=""; \
+	WINDOWS_SIG=""; WINDOWS_URL=""; \
 	for file in ./tmp_builds/*/*; do \
 		if [ -f "$$file.sig" ]; then \
 			SIG_CONTENT=$$(cat "$$file.sig"); \
+			URL="$(RELEASE_DOWNLOAD)/$$VERSION/$$(basename "$$file")"; \
 			if [[ $$file == *"x86_64"* ]] && [[ $$file == *".app.tar.gz" ]]; then \
-				DARWIN_X86_SIG="$$SIG_CONTENT"; \
+				DARWIN_X86_SIG="$$SIG_CONTENT"; DARWIN_X86_URL="$$URL"; \
 			elif [[ $$file == *"arm64"* ]] && [[ $$file == *".app.tar.gz" ]]; then \
-				DARWIN_ARM_SIG="$$SIG_CONTENT"; \
+				DARWIN_ARM_SIG="$$SIG_CONTENT"; DARWIN_ARM_URL="$$URL"; \
 			elif [[ $$file == *"AppImage"* ]]; then \
-				LINUX_SIG="$$SIG_CONTENT"; \
+				LINUX_SIG="$$SIG_CONTENT"; LINUX_URL="$$URL"; \
 			elif [[ $$file == *".msi.zip" ]]; then \
-				WINDOWS_SIG="$$SIG_CONTENT"; \
+				WINDOWS_SIG="$$SIG_CONTENT"; WINDOWS_URL="$$URL"; \
 			fi; \
 		fi; \
 	done; \
-	echo "Updating updated-metadata.json..."; \
-	jq --arg version "$$VERSION" \
+	mkdir -p $(MANIFESTS_DIR); \
+	MANIFEST="$(MANIFESTS_DIR)/$$VERSION.json"; \
+	echo "Writing $$MANIFEST..."; \
+	jq -n --arg version "$$VERSION" \
 	   --arg notes "$$NOTES" \
 	   --arg pub_date "$$PUB_DATE" \
-	   --arg darwin_x86_sig "$$DARWIN_X86_SIG" \
-	   --arg darwin_arm_sig "$$DARWIN_ARM_SIG" \
-	   --arg linux_sig "$$LINUX_SIG" \
-	   --arg windows_sig "$$WINDOWS_SIG" \
-	   '.version = $$version | .notes = $$notes | .pub_date = $$pub_date | .platforms["darwin-x86_64"].signature = $$darwin_x86_sig | .platforms["darwin-aarch64"].signature = $$darwin_arm_sig | .platforms["linux-x86_64"].signature = $$linux_sig | .platforms["windows-x86_64"].signature = $$windows_sig' \
-	   updated-metadata.json > updated-metadata.json.tmp && mv updated-metadata.json.tmp updated-metadata.json; \
-	echo "Metadata file updated successfully"
+	   --arg dx_sig "$$DARWIN_X86_SIG" --arg dx_url "$$DARWIN_X86_URL" \
+	   --arg da_sig "$$DARWIN_ARM_SIG" --arg da_url "$$DARWIN_ARM_URL" \
+	   --arg l_sig "$$LINUX_SIG" --arg l_url "$$LINUX_URL" \
+	   --arg w_sig "$$WINDOWS_SIG" --arg w_url "$$WINDOWS_URL" \
+	   'def platform($$key; $$sig; $$url): if $$sig != "" then {($$key): {signature: $$sig, url: $$url}} else {} end; \
+	    {version: $$version, notes: $$notes, pub_date: $$pub_date, \
+	     platforms: (platform("darwin-x86_64"; $$dx_sig; $$dx_url) + platform("darwin-aarch64"; $$da_sig; $$da_url) \
+	                 + platform("linux-x86_64"; $$l_sig; $$l_url) + platform("windows-x86_64"; $$w_sig; $$w_url))}' \
+	   > "$$MANIFEST" || exit 1; \
+	jq -e '.platforms | length > 0' "$$MANIFEST" > /dev/null || { echo "ERROR: $$MANIFEST has no platforms (no .sig files in tmp_builds?)"; exit 1; }; \
+	if [ "$(LEGACY_METADATA)" = "freeze" ]; then \
+		echo "LEGACY_METADATA=freeze: updated-metadata.json left at $$(jq -r .version updated-metadata.json)"; \
+	else \
+		cp "$$MANIFEST" updated-metadata.json; \
+		echo "updated-metadata.json is now $$VERSION"; \
+	fi; \
+	echo "Metadata file updated successfully"; \
+	echo "Register it with the gateway (it starts at 0%): see orcasheets-ai-gateway docs/app-update-rollout.md"
 
 update_release_notes: update_metadata
 	@echo "Updating release-notes.json..."
@@ -137,7 +161,7 @@ update_release_notes: update_metadata
 update_github: update_release_notes
 	@echo "Updating GitHub..."
 	@source $(VERSION_FILE); \
-	git add Casks/orcasheets.rb updated-metadata.json release-notes.json $(NOTES_DIR); \
+	git add Casks/orcasheets.rb updated-metadata.json release-notes.json $(NOTES_DIR) $(MANIFESTS_DIR); \
 	git commit -m "Update OrcaSheets Cask file and metadata for version $$VERSION"; \
 	git push
 
