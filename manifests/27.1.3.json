@@ -1,0 +1,23 @@
+{
+  "version": "27.1.3",
+  "notes": "\n\n Frequency Counts: The Pivot panel has a new Frequency mode that counts how often each value appears in any column, whether text, numbers or dates, with each value's share of the total and a running total. You can keep just the top values and group the rest into a single \"Other\" row.\n\n Pareto Charts: Turn a frequency count into a Pareto chart, with a bar for each value, a cumulative line and an 80% marker, straight from the Pivot panel or from the chart settings.\n\n Drill Into a Bar: Click a bar in a Pareto chart to open the rows behind it in a new analysis tab, including the rows grouped under \"Other\".\n\n Count Any Column in Pivots: Pivots can now count text and date columns, and each function only offers the columns it can work with, so you see why a choice isn't available.\n\n Safer Pivots on Columns with Many Values: Before you pivot on a column with hundreds of different values, OrcaSheets warns you and offers to use it as the row grouping instead, so you don't end up with an unreadable table.\n\n Fixes: The Usage page in Settings no longer fails to show your history when it includes days without usage. The names in the left toolbar are no longer cut off when the chart panel is dragged up.",
+  "pub_date": "2026-12-22T20:51:31.000Z",
+  "platforms": {
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMm12K1dIMGZ5U2lEa044VjcvaW1EeW42cDVzbnllL2kwcHdpNi85TVAzOGw2UjEvK0xGbzA1MTBOQXlON0VYKzM5ZWJ1RDdlSzNXb0swdXc4dU5NOGdZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTcwNDM1CWZpbGU6T3JjYVNoZWV0c194ODZfNjQuYXBwLnRhci5negptblQydTR2SDEyU3Q0NFNLSVdneTVkV0xNOUgzVHdtTnJ5ZHM4YW9uRE9lWGpBYWxFNzJwRDd4a3FLZ0FpeGNOcmY4Si93bVJyb1hiQXRtVUNFVlBDQT09Cg==",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.3/OrcaSheets_x86_64.app.tar.gz"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMnJKQk1xRndTM1pTbHFKREE5aklvalVPa1JOc0J2c0VDTGgrT3d4UzJBcGsrcHZCcGdKcFFIVnlhMXYwTUZMTW9ZWGVvOGw5NWJhK2hTc1VDUWdndUFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTY5Njg1CWZpbGU6T3JjYVNoZWV0c19hcm02NC5hcHAudGFyLmd6CjhQVWxMM3ZSOFdaWmNlZjJQejA2bmQ1L2NBZDJiVWlLdDNZZmM4ZnVVUmVoTzZPamRGVGF5d0JaVnBlRW1wT0FOWjhoVjVORHU3U0I5dXlsYVN3VkFRPT0K",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.3/OrcaSheets_arm64.app.tar.gz"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMnBZZWQwNU9NOGVwMzFUa2NmMHNPSFdERVR4YnJxeC9ESy8vMzB2U3BGTVNhRDNvUFR2SVNNRlczZTkxRWo0VDMzS3pvMFFIVDhnZHo3Q3d5SjliZGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTY5NDgzCWZpbGU6T3JjYVNoZWV0c18yNy4xLjNfYW1kNjQuQXBwSW1hZ2UKSHFKZ0dkMjBVbXdWaExWaUd0Q2x1KzVVQXFaSmx3NU9uVDY5ZktLK1NjNElmd0xTbE1FY2Z3SUlRUlcrK3gyY2ZsTUVDQmpoaTc0OUVwVDVmdW96Q2c9PQo=",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.3/OrcaSheets_27.1.3_amd64.AppImage"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMnJqU2dMTW1EMjBQb3dCcmRZbDlPMjBWMG81UmNoVWF4d1NncWpwRm5BNi8vY2R4M2h1cnM5MDFLRFlkSVhqd3hPaG1zWEZoWDhqNVhYRkowcjd1Q1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTcwNzkzCWZpbGU6T3JjYVNoZWV0c18yNy4xLjNfeDY0X2VuLVVTLm1zaS56aXAKZnlQeWthZ1ltNEVla0YybUlJRGlOdFFrdlZHbDZjOHd4ekEzSS9BamorbDBEbVVQZUpPWHVxWG5QU0o5RFNKdDYzR2NrWWNLVHh5cklVaHpQZndtQXc9PQo=",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.3/OrcaSheets_27.1.3_x64_en-US.msi.zip"
+    }
+  }
+}

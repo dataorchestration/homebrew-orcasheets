@@ -1,0 +1,13 @@
+
+
+ Frequency Counts: The Pivot panel has a new Frequency mode that counts how often each value appears in any column, whether text, numbers or dates, with each value's share of the total and a running total. You can keep just the top values and group the rest into a single "Other" row.
+
+ Pareto Charts: Turn a frequency count into a Pareto chart, with a bar for each value, a cumulative line and an 80% marker, straight from the Pivot panel or from the chart settings.
+
+ Drill Into a Bar: Click a bar in a Pareto chart to open the rows behind it in a new analysis tab, including the rows grouped under "Other".
+
+ Count Any Column in Pivots: Pivots can now count text and date columns, and each function only offers the columns it can work with, so you see why a choice isn't available.
+
+ Safer Pivots on Columns with Many Values: Before you pivot on a column with hundreds of different values, OrcaSheets warns you and offers to use it as the row grouping instead, so you don't end up with an unreadable table.
+
+ Fixes: The Usage page in Settings no longer fails to show your history when it includes days without usage. The names in the left toolbar are no longer cut off when the chart panel is dragged up.
