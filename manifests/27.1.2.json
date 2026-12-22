@@ -1,0 +1,23 @@
+{
+  "version": "27.1.2",
+  "notes": "\n\n Recovery for Heavy Questions: When a question's query needs more memory than your computer has, OrcaSheets now tries a lighter approach within the same question instead of stopping with an error.\n\n Faster Data Checks on Large Sheets: Duplicate checks on large sheets skip expensive full scans where they can, and still report everything they were able to measure.\n\n Better Use of Memory on Windows: Large analyses on Windows now use the memory your PC actually has, so bigger datasets finish without running out of room.\n\n Up-to-date Remote Project Sheets: Sheets in remote projects, including ones set up in earlier versions, now refresh in place with the latest data.\n\n Partial Sync Results: If a sync fails partway, the tables that did sync appear right away, and the error stays visible so you know what still needs attention.\n\n Better Error Reporting: When a step of an analysis runs into trouble, OrcaSheets now records it so support can help faster.\n\n Fixes: Fixed a crash at launch that could happen if OrcaSheets had been closed during an earlier start-up. Parquet files with completely empty columns or columns holding lists of text now sync correctly. Switching tabs while a sheet is loading no longer shows rows from the wrong sheet. The Info panel now shows the correct location of a sheet's file.",
+  "pub_date": "2026-12-15T20:54:37.000Z",
+  "platforms": {
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMm45aXgwbG9ENXZSSXdRL09mRThpWmpoMlVRMVV5MFZqM0dzZ1VmbVY3Zkc5S1JYZ0o4dlEzTVAzREtkVlhYaXdheW5xWjdwbStQTFRMY3Y0cUFhT1FJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzY2Mzg4CWZpbGU6T3JjYVNoZWV0c194ODZfNjQuYXBwLnRhci5negpLbVNyRmJwalJlY242Zm03aldSOHAwMzJpN3Y1VDVCQXJRUlVIZXcyaFBLZjFHRWFJRkpCcTRCNXJEZU8zYnljeXlFSnlVczZibFBFbGNFYU14QkpEZz09Cg==",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.2/OrcaSheets_x86_64.app.tar.gz"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMmtUd3RYOU9RSkQ1bXlnaVZSZld3eGZGTWh5RWR3SmxzeXBrSHg0WHBBRFVZcG92TjNKZWNXdmRiNE9nSUJNTHNLK25YcE9sYmwzS0t6NlA3TzFZOFFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzY1Mjg5CWZpbGU6T3JjYVNoZWV0c19hcm02NC5hcHAudGFyLmd6CkpQZ1BHUTV2cGc5dDlFS2wxVlpBSktlZVJUS1d2TGk1QkwxVkM0bnViS3kvOXBxd0RuUG5iNmxmcTM4NkZ6QjRHYVlEOFd4ejVxRkhBbUY3eUkwRUJBPT0K",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.2/OrcaSheets_arm64.app.tar.gz"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMnVBcDlPNk1SdEZ5RElxckdaRnpxOHdwY0Rtb256RG51SkVlZWxhVmhobUZwUWNPTTVLS1F0Q1JKNWZpS0cyUkQvTXBlS3lHNFJOSVovVUJRdmc3WFFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzY0MzkxCWZpbGU6T3JjYVNoZWV0c18yNy4xLjJfYW1kNjQuQXBwSW1hZ2UKaHduNDJIMUtvellETE45Q2hyUWZpeXByeEJHMmIzSThaQ1l2ZExBUXhZbkxwdmFvTjhOY01wMStCMVpmdEk1aVJQd3VYQ3Zlak9TWURHbWZHSFRJRGc9PQo=",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.2/OrcaSheets_27.1.2_amd64.AppImage"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcHorcGlmN1poMnY4clVzZnNWRmk1cEdVRWxhTTN4TVNheUxPd0ZKRWZSZEVnWmVFdzE0ZEZseTNKdUlsQTJEaDAvMmJqQ0ROSFl1RHJib21BTjZoL0NEeVFaUThSZHdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzY1Njc5CWZpbGU6T3JjYVNoZWV0c18yNy4xLjJfeDY0X2VuLVVTLm1zaS56aXAKMVRkcVZnd2NJS2dRSjdSS1VCcHlScm9FQVExT2JoVDV2TkpvbFI2dXY1QktGeTg4aW14bGFuZzhlSTJkdzd1RzFvTEgydlBkQlpOQnFFRzJwSmJLQ1E9PQo=",
+      "url": "https://github.com/dataorchestration/homebrew-orcasheets/releases/download/27.1.2/OrcaSheets_27.1.2_x64_en-US.msi.zip"
+    }
+  }
+}
