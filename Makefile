@@ -13,8 +13,11 @@ RELEASE_DOWNLOAD := https://github.com/dataorchestration/homebrew-orcasheets/rel
 # LEGACY_METADATA=freeze leaves it at the release it holds, so those installs all land on that one
 # (the first gateway-aware release) and every later release is offered by the gateway only.
 LEGACY_METADATA ?= update
+# Registering a release with the gateway (orcasheets-ai-gateway POST /v1/admin/app_releases) is what
+# makes the gateway-aware app offer it; ADMIN_TOKEN is an admin user's token (recipe-manager login).
+GATEWAY_URL ?= https://api.orcasheets.ai
 
-.PHONY: all prompt_version download_files calculate_checksums update_cask create_release upload_files update_latest update_metadata update_release_notes update_github clean build
+.PHONY: register_release gateway_register all prompt_version download_files calculate_checksums update_cask create_release upload_files update_latest update_metadata update_release_notes update_github clean build
 
 all: prompt_version download_files calculate_checksums update_cask create_release upload_files update_latest update_metadata update_release_notes update_github clean build
 
@@ -23,8 +26,13 @@ gitpull:
 	git pull origin main --rebase
 
 prompt_version: gitpull
+	@[ -n "$$ADMIN_TOKEN" ] || { echo "ERROR: export ADMIN_TOKEN (an admin's token) first: make build registers the release with the gateway"; exit 1; }
 	@read -p "Enter the release version (e.g., 2024.8.4): " VERSION; \
-	echo "VERSION=$$VERSION" > $(VERSION_FILE)
+	read -p "Gateway rollout % for $$VERSION (0-100, Enter = 0): " ROLLOUT; \
+	ROLLOUT=$${ROLLOUT:-0}; \
+	[[ "$$ROLLOUT" =~ ^[0-9]+$$ ]] && [ "$$ROLLOUT" -le 100 ] || { echo "ERROR: rollout must be a whole number 0-100"; exit 1; }; \
+	echo "VERSION=$$VERSION" > $(VERSION_FILE); \
+	echo "ROLLOUT=$$ROLLOUT" >> $(VERSION_FILE)
 
 download_files: prompt_version
 	@echo "Downloading files from S3..."
@@ -138,7 +146,7 @@ update_metadata: update_latest
 		echo "updated-metadata.json is now $$VERSION"; \
 	fi; \
 	echo "Metadata file updated successfully"; \
-	echo "Register it with the gateway (it starts at 0%): see orcasheets-ai-gateway docs/app-update-rollout.md"
+	echo "manifests/$$VERSION.json is ready for the gateway"
 
 update_release_notes: update_metadata
 	@echo "Updating release-notes.json..."
@@ -165,7 +173,14 @@ update_github: update_release_notes
 	git commit -m "Update OrcaSheets Cask file and metadata for version $$VERSION"; \
 	git push
 
-clean: update_github
+# make build's step: registers the version it just pushed, at the rollout % asked for up front.
+# A failure here does not undo the release; it prints the command to retry.
+gateway_register: update_github
+	@source $(VERSION_FILE); \
+	$(MAKE) --no-print-directory register_release VERSION=$$VERSION ROLLOUT=$$ROLLOUT \
+		|| echo "WARNING: not registered with the gateway; retry with: make register_release VERSION=$$VERSION ROLLOUT=$$ROLLOUT"
+
+clean: gateway_register
 	@echo "Cleaning up..."
 	rm -rf ./tmp_builds
 	rm -f $(SHA_FILE) $(VERSION_FILE)
@@ -173,3 +188,24 @@ clean: update_github
 
 build: clean
 	@echo "Build completed successfully"
+
+# Adds a published version to the gateway's app_releases, or sets its rollout %:
+#   make register_release                          (asks for both; Enter = 0 %)
+#   make register_release VERSION=27.1.4 ROLLOUT=10
+# Sends manifests/<VERSION>.json from this checkout, so it needs that version's make build first.
+# Later changes (rollout %, pause, cohorts) are easier from recipe-manager's App Updates page.
+register_release:
+	@[ -n "$$ADMIN_TOKEN" ] || { echo "ERROR: export ADMIN_TOKEN (an admin's token) first"; exit 1; }; \
+	VERSION="$(VERSION)"; ROLLOUT="$(ROLLOUT)"; \
+	[ -n "$$VERSION" ] || read -p "Version to register (e.g., 27.1.4): " VERSION; \
+	[ -n "$$ROLLOUT" ] || { read -p "Rollout % for $$VERSION (0-100, Enter = 0): " ROLLOUT; ROLLOUT=$${ROLLOUT:-0}; }; \
+	[[ "$$ROLLOUT" =~ ^[0-9]+$$ ]] && [ "$$ROLLOUT" -le 100 ] || { echo "ERROR: rollout must be a whole number 0-100"; exit 1; }; \
+	MANIFEST="$(MANIFESTS_DIR)/$$VERSION.json"; \
+	[ -s "$$MANIFEST" ] || { echo "ERROR: $$MANIFEST not found (git pull, or run make build for $$VERSION first)"; exit 1; }; \
+	BODY=$$(jq -nc --arg v "$$VERSION" --argjson p "$$ROLLOUT" --slurpfile m "$$MANIFEST" \
+		'{version: $$v, rollout_percentage: $$p, manifest: $$m[0]}') || exit 1; \
+	RESP=$$(curl -sS -w '\n%{http_code}' -X POST "$(GATEWAY_URL)/v1/admin/app_releases" \
+		-H "Authorization: Bearer $$ADMIN_TOKEN" -H 'Content-Type: application/json' -d "$$BODY") || exit 1; \
+	CODE=$$(echo "$$RESP" | tail -n1); \
+	echo "$$RESP" | sed '$$d'; \
+	case "$$CODE" in 200|201) echo "Gateway: $$VERSION active at $$ROLLOUT%";; *) echo "ERROR: gateway answered $$CODE"; exit 1;; esac
